@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Füme Grup ürün</title>
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,600;0,800;1,300&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-sayfa="urun">
+<header id="ust"></header>
+
+<main>
+<section class="urun-detay" id="urun-detay" hidden>
+  <nav class="yol" aria-label="Sayfa yolu"><a href="index.html">Ana sayfa</a><span>/</span><a id="yol-kategori" href="index.html"></a><span>/</span><b id="yol-urun"></b></nav>
+  <div class="detay-izgara">
+    <div class="detay-gorsel">
+      <div class="karsilastir kare tekil" id="onizleme">
+        <canvas id="sonraki-gorsel" width="1200" height="1200" role="img"></canvas>
+        <canvas id="onceki-gorsel" class="ust-katman" width="1200" height="1200" role="img"></canvas>
+        <span class="etiket sol">Önce</span><span class="etiket sag">Sonra</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Önceki seçimin görünen alanı">
+        <span class="tutamac" aria-hidden="true"></span>
+      </div>
+      <p class="karsilastir-notu" id="karsilastir-notu">Başka bir renk, cam ya da desen seçin; öncesini ve sonrasını sürgüyle karşılaştırın.</p>
+    </div>
+
+    <div class="detay-secim">
+      <h1 id="urun-adi"></h1>
+      <p class="aciklama" id="urun-aciklama"></p>
+
+      <fieldset><legend><span id="renk-baslik"></span>: <b id="renk-secili"></b></legend><div class="renkler" id="renkler"></div></fieldset>
+      <fieldset><legend><span id="desen-baslik"></span>: <b id="desen-secili"></b></legend><div class="desenler" id="desenler"></div></fieldset>
+      <fieldset>
+        <legend>Ölçü: <b id="olcu-secili"></b></legend>
+        <div class="dugme-sirasi" id="olculer"></div>
+        <div class="ozel-olcu" id="ozel-olcu" hidden></div>
+        <p class="hata" id="olcu-hatasi" role="alert" hidden></p>
+        <figure class="cizim" id="olcu-cizimi"></figure>
+      </fieldset>
+
+      <div class="ozet">
+        <p class="ust-yazi">Seçiminiz</p>
+        <p id="ozet-metni" aria-live="polite"></p>
+        <div class="dugme-sirasi">
+          <a class="dugme" href="#iletisim">Teklif isteyin</a>
+          <button type="button" class="dugme cizgili" id="kopyala">Seçimi kopyala</button>
+        </div>
+        <p class="kucuk">Seçenekler ve ölçüler örnektir. Görseller temsili 3B render'dır; ölçü değiştiğinde görsel değişmez. Ekrandaki renkler gerçek üründen farklı olabilir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="urun-yok" hidden>
+  <h1>Ürün <b>bulunamadı</b></h1>
+  <p class="aciklama">Aradığınız ürün listede yok.</p>
+  <p><a class="dugme" href="index.html#urunler">Ürünlere dönün</a></p>
+</section>
+
+<section class="bolum" id="gorunum-bolumu" hidden>
+  <h2>Diğer <b>görünümler</b></h2>
+  <div class="kareler" id="gorunumler"></div>
+</section>
+
+<section class="bolum gri" id="benzer-bolumu" hidden>
+  <h2>Benzer <b>ürünler</b></h2>
+  <div class="urunler" id="benzer"></div>
+</section>
+</main>
+
+<footer id="alt"></footer>
+<script src="js/urunler.js"></script>
+<script src="js/ortak.js"></script>
+<script src="js/site.js"></script>
+<script src="js/urun.js"></script>
+</body>
+</html>

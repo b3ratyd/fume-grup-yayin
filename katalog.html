@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Füme Grup ürün kataloğu</title>
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,600;0,800;1,300&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-sayfa="katalog">
+<header id="ust"></header>
+
+<main>
+<section class="bolum katalog-basi">
+  <p class="ust-yazi">Füme Grup</p>
+  <h1>Ürün <b>kataloğu</b></h1>
+  <p class="aciklama">Tüm ürünler, renk ve desen seçenekleri ve ölçüler tek sayfada. Seçenekler ve ölçüler örnektir.</p>
+  <button type="button" class="dugme" onclick="window.print()">Yazdır ya da PDF olarak kaydet</button>
+  <nav class="katalog-dizin" id="katalog-dizin" aria-label="Katalog bölümleri"></nav>
+</section>
+<div id="katalog-listesi"></div>
+</main>
+
+<footer id="alt"></footer>
+<script src="js/urunler.js"></script>
+<script src="js/ortak.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
