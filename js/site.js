@@ -58,7 +58,7 @@ if (katalogListesi) {
           <dl>
             <dt>${u.renkAdi}</dt><dd class="katalog-renkler">${secenekler(u, 'renkler').map((r) => `<span><i style="background:${r.hex}"></i>${r.ad}</span>`).join('')}</dd>
             <dt>${u.desenAdi}</dt><dd>${secenekler(u, 'desenler').map((d) => d.ad).join(', ')}</dd>
-            <dt>Ölçüler (cm)</dt><dd>${u.olculer.map((o) => o.join(' × ')).join(' · ')}${u.ozel ? ' · özel ölçü' : ''}<br><small>${u.eksen.join(' × ')}</small></dd>
+            <dt>Ölçü (cm)</dt><dd>Kendi ölçünüze göre<br><small>${u.eksen.map((e, i) => `${e}: ${u.ozel[i][0]}–${u.ozel[i][1]}`).join(' · ')}</small></dd>
           </dl>
         </div>
       </article>`).join('')}

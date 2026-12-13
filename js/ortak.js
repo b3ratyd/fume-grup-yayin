@@ -13,6 +13,18 @@ const KATEGORILER = [
 const secenekler = (urun, alan) => (typeof urun[alan] === 'string' ? KATALOG.setler[urun[alan]] : urun[alan]);
 const gorselYolu = (urun, renk, desen) => `images/urun/${urun}-${renk}-${desen}.jpg`;
 
+// Ölçü kutusu: − / + düğmeli (ürün sayfası ve 3D)
+const olcuKutusu = (ad, az, cok, deger, ek) => `<div class="olcu-kutusu"><span>${ad}</span><div><button type="button" data-adim="-5" aria-label="${ad} azalt">−</button><input type="number" inputmode="numeric" min="${az}" max="${cok}" value="${deger}" aria-label="${ad} (cm)" ${ek}><i>cm</i><button type="button" data-adim="5" aria-label="${ad} artır">+</button></div><small>${az} – ${cok} cm</small></div>`;
+
+document.addEventListener('click', (olay) => {
+  const d = olay.target.closest('[data-adim]');
+  if (!d) return;
+  const g = d.parentElement.querySelector('input');
+  g.value = Math.max(Number(g.min), Math.min(Number(g.max), (Number(g.value) || Number(g.min)) + Number(d.dataset.adim)));
+  g.dispatchEvent(new Event('input', { bubbles: true }));
+  g.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
 function urunKarti(u) {
   const renkler = secenekler(u, 'renkler');
   return `<a class="urun" href="urun.html?id=${u.id}"${u.tip ? ` data-tip="${u.tip}"` : ''}>

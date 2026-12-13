@@ -637,6 +637,43 @@
     susBitki.position.x = sag ? -2.72 : 0;
     aynaIsigi.position.x = sag ? -0.75 : 0.75;
     suKonumu.x = sag ? Math.abs(suKonumu.x) : -Math.abs(suKonumu.x);
+    insanKur();
+  }
+
+  // ---------- ölçek için insan figürü
+  let insanGrubu = null, insanAcik = false, insanBoyu = 170;
+  try { insanBoyu = Number(localStorage.getItem('fume-boy')) || 170; } catch { /* yoksay */ }
+  // mimari çizimlerdeki gibi düz bir silüet; hep kameraya döner
+  function insanDokusu() {
+    const c = document.createElement('canvas');
+    c.width = 360; c.height = 1140;
+    const x = c.getContext('2d');
+    x.translate(180, 100); x.scale(6, 6);
+    x.fillStyle = 'rgba(111,142,160,0.88)';
+    x.beginPath(); x.arc(0, 13, 11.5, 0, 7); x.fill();
+    x.fill(new Path2D('M-7 26C-18 28 -22 34 -23 44L-26 84C-26 89 -20 89 -19 84L-15 52L-14 78L-12 90L-13 166C-13 171 -4 171 -4 166L-1.5 100H1.5L4 166C4 171 13 171 13 166L12 90L14 78L15 52L19 84C20 89 26 89 26 84L23 44C22 34 18 28 7 26Z'));
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(80, 12, 200, 70, 35); x.fill();
+    x.fillStyle = '#0f3d5c'; x.font = '600 42px Urbanist, sans-serif'; x.textAlign = 'center'; x.fillText(insanBoyu + ' cm', 180, 62);
+    const t = new T.CanvasTexture(c);
+    t.encoding = T.sRGBEncoding;
+    return t;
+  }
+  function insanKur() {
+    if (insanGrubu) { sahne.remove(insanGrubu); insanGrubu.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); insanGrubu = null; }
+    golgeKirli = true;
+    if (!insanAcik) return;
+    const H = insanBoyu / 100, g = new T.Group(), tam = (H * 1140) / 1020;
+    const duzlem = new T.Mesh(new T.PlaneGeometry((tam * 360) / 1140, tam), new T.MeshBasicMaterial({ map: insanDokusu(), transparent: true, toneMapped: false, depthWrite: false }));
+    duzlem.position.y = tam / 2 - (H * 14) / 1020;
+    duzlem.raycast = () => {};
+    g.add(duzlem);
+    golge(0.55, 0.35, 0, 0.006, 0, -Math.PI / 2, 0, 0, true, 0.6, g);
+    const { w, d } = kabinOlculeri();
+    const x = Math.min(SOL + w + 0.3, 0.15);
+    g.position.set(yer === 'sag' ? -x : x, 0, ARKA + d * 0.75);
+    insanGrubu = g;
+    sahne.add(g);
   }
 
   // ---------- grupları kur / yenile
@@ -757,6 +794,7 @@
     kamera.updateProjectionMatrix();
     kamera.rotation.set(egim, sapma, 0);
     if (golgeKirli || giris) { cizici.shadowMap.needsUpdate = true; golgeKirli = false; }
+    if (insanGrubu) insanGrubu.rotation.y = Math.atan2(kamera.position.x - insanGrubu.position.x, kamera.position.z - insanGrubu.position.z);
     cizici.render(sahne, kamera);
     if (surer) iste();
   }
@@ -808,29 +846,44 @@
 
   // ---------- panel
   let sekme = 'kabin';
-  const sekmeAdi = (s) => (s === 'kabin' ? 'Duş kabini' : urun(s).ad);
+  const sekmeAdi = (s) => ({ kabin: 'Duş kabini', lavabo: 'Lavabo', ayna: 'Ayna', havluluk: 'Havluluk', kanal: 'Kanal', oturak: 'Oturak', raf: 'Raf' }[s]);
+  const kucukResim = (i, desen) => gorselYolu(i, urun(i).varsayilan[0], desen || urun(i).varsayilan[1]);
   al('sekmeler').innerHTML = SEKMELER.map((s) => `<button type="button" data-s="${s}">${sekmeAdi(s)}</button>`).join('');
   al('sekmeler').addEventListener('click', (o) => { const d = o.target.closest('button'); if (!d) return; sekmeAc(d.dataset.s); if (icerde) bak(odakAdi(d.dataset.s)); });
 
+  let acikBolum = 'model';
+  al('secenekler').addEventListener('click', (o) => {
+    const baslik = o.target.closest('summary');
+    if (!baslik) return;
+    o.preventDefault();
+    const ad = baslik.parentElement.dataset.bolum;
+    acikBolum = acikBolum === ad ? '' : ad;
+    al('secenekler').querySelectorAll('details').forEach((d) => { d.open = d.dataset.bolum === acikBolum; });
+  });
   function sekmeAc(s) { sekme = s; panelYaz(); }
   function panelYaz() {
     const id = sekme === 'kabin' ? kabinId : sekme;
     const u = urun(id), s = durum[id];
     al('sekmeler').querySelectorAll('button').forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.s === sekme)));
-    const sira = (alan, liste, secili, sinif = 'filtre-olcu') => `<div class="secim-sirasi">${liste.map((x) => `<button type="button" class="${sinif}" data-alan="${alan}" data-id="${x.id}" aria-pressed="${x.id === secili}">${x.ad}</button>`).join('')}</div>`;
+    // aynı anda tek bölüm açık durur
+    const bolumler = ['renk', 'desen', 'olcu', ...(sekme === 'kabin' ? ['model', 'yer', 'boy'] : [])];
+    if (acikBolum && !bolumler.includes(acikBolum)) acikBolum = 'renk';
+    const adim = (ad, baslik, secili, icerik) => `<details class="adim" data-bolum="${ad}"${acikBolum === ad ? ' open' : ''}><summary>${baslik}<b>${secili}</b></summary><div>${icerik}</div></details>`;
+    const kart = (alan, x, secili, resim) => `<button type="button" class="kart" data-alan="${alan}" data-id="${x.id}" aria-pressed="${x.id === secili}">${x.ad}</button>`;
     al('secenekler').innerHTML = `
       <h2>${u.ad}</h2>
-      ${sekme === 'kabin' ? `<fieldset><legend>Model</legend>${sira('model', kabinler, kabinId)}</fieldset>` : ''}
       ${sekme === 'oturak' || sekme === 'raf' ? `<label class="gosterme"><input type="checkbox" data-alan="acik" ${s.acik ? 'checked' : ''}> Banyoda göster</label>` : ''}
-      <fieldset><legend>${u.renkAdi}: <b>${s.renk.ad}</b></legend><div class="renkler">${secenekler(u, 'renkler').map((r) => `<button type="button" data-alan="renk" data-id="${r.id}" title="${r.ad}" aria-label="${r.ad}" aria-pressed="${r.id === s.renk.id}"><i style="background:${r.hex}"></i></button>`).join('')}</div></fieldset>
-      <fieldset><legend>${u.desenAdi}</legend>${sira('desen', secenekler(u, 'desenler'), s.desen.id)}</fieldset>
-      <fieldset><legend>Ölçü (cm)</legend>${sira('olcu', u.olculer.map((o, i) => ({ id: String(i), ad: o.join(' × ') })), String(u.olculer.indexOf(s.olcu)))}</fieldset>
-      ${sekme === 'kabin' && u.ozel ? `<fieldset><legend>Kendi ölçünüz (cm)</legend><div class="ozel-olcu">${u.eksen.map((e, i) => { const [az, cok] = u.ozel[i === 1 ? 1 : 0]; return `<label>${e}<input type="number" data-eksen="${i}" min="${az}" max="${cok}" value="${s.olcu[i]}"><small>${az} – ${cok}</small></label>`; }).join('')}</div></fieldset>` : ''}
-      ${sekme === 'kabin' ? `<fieldset><legend>Duşun yeri</legend>${sira('yer', [{ id: 'sol', ad: 'Sol köşe' }, { id: 'sag', ad: 'Sağ köşe' }], yer)}</fieldset>` : ''}`;
+      ${sekme === 'kabin' ? adim('model', 'Model', u.ad.replace(' Kabin', ''), `<div class="kartlar">${kabinler.map((k) => kart('model', k, kabinId, kucukResim(k.id, s.desen.id))).join('')}</div>`) : ''}
+      ${adim('renk', u.renkAdi, s.renk.ad, `<div class="renkler">${secenekler(u, 'renkler').map((r) => `<button type="button" data-alan="renk" data-id="${r.id}" title="${r.ad}" aria-label="${r.ad}" aria-pressed="${r.id === s.renk.id}"><i style="background:${r.hex}"></i></button>`).join('')}</div>`)}
+      ${adim('desen', u.desenAdi, s.desen.ad, `<div class="kartlar">${secenekler(u, 'desenler').map((x) => kart('desen', x, s.desen.id, kucukResim(id, x.id))).join('')}</div>`)}
+      ${adim('olcu', 'Ölçünüz', `${s.olcu.join(' × ')} cm`, `<div class="olcu-izgara">${u.eksen.map((e, i) => olcuKutusu(e, u.ozel[i][0], u.ozel[i][1], s.olcu[i], `data-eksen="${i}"`)).join('')}</div>`)}
+      ${sekme === 'kabin' ? adim('yer', 'Yerleşim', yer === 'sol' ? 'Sol köşe' : 'Sağ köşe', `<div class="secim-sirasi">${[['sol', 'Sol köşe'], ['sag', 'Sağ köşe']].map(([k, ad]) => `<button type="button" class="filtre-olcu" data-alan="yer" data-id="${k}" aria-pressed="${k === yer}">${ad}</button>`).join('')}</div>`) : ''}`;
     al('kapi').hidden = kabinId === 'walkin';
+    al('insan-ekle').textContent = insanAcik ? 'İnsanı kaldır' : '+ İnsan boyu';
     al('oturak-ekle').textContent = durum.oturak.acik ? 'Oturağı kaldır' : '+ Oturak ekle';
     const ozet = SEKMELER.map((a) => (a === 'kabin' ? kabinId : a)).filter((i) => durum[i].acik).map((i) => `${urun(i).ad}: ${durum[i].renk.ad}, ${durum[i].desen.ad}, ${durum[i].olcu.join(' × ')} cm`);
     al('ozet-listesi').innerHTML = ozet.map((x) => `<li>${x}</li>`).join('');
+    al('ozet-sayisi').textContent = ozet.length;
   }
   al('secenekler').addEventListener('click', (o) => {
     const d = o.target.closest('[data-alan]');
@@ -853,16 +906,20 @@
   });
   // kendi ölçüsü: sınır dışı değer en yakın sınıra çekilir
   al('secenekler').addEventListener('change', (o) => {
+    if (o.target.dataset.boy !== undefined) {
+      insanBoyu = Math.max(100, Math.min(220, Number(o.target.value) || 170));
+      try { localStorage.setItem('fume-boy', insanBoyu); } catch { /* yoksay */ }
+      insanAcik = true; insanKur(); panelYaz(); if (icerde) bak('genel'); iste();
+      return;
+    }
     if (o.target.dataset.eksen === undefined) return;
-    const u = urun(kabinId);
-    durum[kabinId].olcu = [...al('secenekler').querySelectorAll('[data-eksen]')].map((g, i) => {
-      const [az, cok] = u.ozel[i === 1 ? 1 : 0];
-      return Math.round(Math.max(az, Math.min(cok, Number(g.value) || az)));
-    });
-    yenile('kabin', 'kanal', 'oturak', 'raf');
+    const k = sekme === 'kabin' ? kabinId : sekme, u = urun(k);
+    durum[k].olcu = [...al('secenekler').querySelectorAll('[data-eksen]')].map((g, i) => Math.round(Math.max(u.ozel[i][0], Math.min(u.ozel[i][1], Number(g.value) || u.ozel[i][0]))));
+    if (sekme === 'kabin') yenile('kabin', 'kanal', 'oturak', 'raf'); else yenile(sekme);
     panelYaz();
-    if (icerde) bak('dus');
+    if (icerde) bak(odakAdi(sekme));
   });
+  al('insan-ekle').addEventListener('click', () => { insanAcik = !insanAcik; insanKur(); panelYaz(); if (insanAcik) bak('genel'); iste(); });
   al('oturak-ekle').addEventListener('click', () => {
     durum.oturak.acik = !durum.oturak.acik;
     yenile('oturak');

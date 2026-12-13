@@ -23,10 +23,9 @@
       <button type="button" class="dugme beyaz" id="gir">Banyoya gir</button>
     </div>
     <div class="bakislar" id="bakislar" hidden>
-      <button type="button" data-bak="genel">Genel</button><button type="button" data-bak="dus">Duş</button><button type="button" data-bak="lavabo">Lavabo</button><button type="button" data-bak="havluluk">Havluluk</button><button type="button" id="oturak-ekle">+ Oturak ekle</button>
-      <button type="button" id="gece">Gece</button>
-      <button type="button" id="su">Suyu aç</button>
-      <button type="button" id="kapi">Duş kapısını aç</button>
+      <button type="button" data-bak="genel">Genel görünüm</button>
+      <span class="ayrac"></span>
+      <button type="button" id="kapi">Duş kapısını aç</button><button type="button" id="su">Suyu aç</button><button type="button" id="gece">Gece</button><button type="button" id="insan-ekle">+ İnsan boyu</button><button type="button" id="oturak-ekle">+ Oturak ekle</button>
     </div>
     <p class="ipucu" id="ipucu" hidden>Sürükleyin: etrafa bakın · Tekerlek ya da iki parmak: yakınlaştırın · Ürüne tıklayın: seçenekleri açın</p>
   </div>
@@ -35,10 +34,9 @@
     <nav class="sekmeler" id="sekmeler"></nav>
     <div id="secenekler"></div>
     <div class="ozet">
-      <p class="ust-yazi">Seçiminiz</p>
-      <ul id="ozet-listesi"></ul>
-      <div class="dugme-sirasi"><button type="button" class="dugme" data-ekle="#ozet-listesi li">Listeme ekle</button><button type="button" class="dugme cizgili" id="kopyala">Kopyala</button></div>
-      <p class="kucuk">3D görünüm temsilidir; ölçü, renk ve desenler örnektir.</p>
+      <details><summary>Seçiminiz (<span id="ozet-sayisi">0</span> ürün)</summary><ul id="ozet-listesi"></ul></details>
+      <div class="dugme-sirasi"><button type="button" class="dugme" data-ekle="#ozet-listesi li">Teklif listeme ekle</button><button type="button" class="dugme cizgili" id="kopyala">Kopyala</button></div>
+      <p class="kucuk">3D görünüm temsilidir.</p>
     </div>
   </aside>
 </main>

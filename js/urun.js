@@ -127,50 +127,57 @@
   // ---- ölçü
   const olcuMetni = (o) => `${o.join(' × ')} cm`;
 
+  let insanBoyu = 170;
+  try { insanBoyu = Number(localStorage.getItem('fume-boy')) || 170; } catch { /* yoksay */ }
+
   function ciz(olcu) {
     const [g, y, d] = olcu;
-    const oran = Math.min(220 / g, 150 / y);
-    const en = Math.max(40, g * oran);
-    const boy = Math.max(30, y * oran);
+    const oran = Math.min(200 / g, 170 / Math.max(y, insanBoyu));
+    const en = g * oran;
+    const boy = y * oran;
+    const insan = insanBoyu * oran;
+    const taban = 16 + Math.max(boy, insan);
     const x = 70;
-    const ust = 16;
     const sag = x + en;
-    const alt = ust + boy;
+    const ust = taban - boy;
+    const ix = sag + 24 + insan * 0.16;
+    const genislik = ix + insan * 0.16 + 40;
     al('olcu-cizimi').innerHTML = `
-      <svg viewBox="0 0 ${sag + 24} ${alt + 46}" width="${sag + 24}" role="img" aria-label="Ölçü çizimi: ${urun.eksen.map((e, i) => `${e} ${olcu[i]} santimetre`).join(', ')}">
+      <svg viewBox="0 0 ${genislik} ${taban + 46}" width="${genislik}" role="img" aria-label="Ölçü çizimi: ${urun.eksen.map((e, i) => `${e} ${olcu[i]} santimetre`).join(', ')}; yanında ${insanBoyu} santimetre boyunda insan">
         <rect class="govde" x="${x}" y="${ust}" width="${en}" height="${boy}"/>
-        <path class="ok-cizgi" d="M${x} ${alt + 14}H${sag}M${x} ${alt + 8}v12M${sag} ${alt + 8}v12M${x - 14} ${ust}V${alt}M${x - 20} ${ust}h12M${x - 20} ${alt}h12"/>
-        <text x="${x + en / 2}" y="${alt + 34}" text-anchor="middle">${g} cm</text>
+        <path class="ok-cizgi" d="M${x} ${taban + 14}H${sag}M${x} ${taban + 8}v12M${sag} ${taban + 8}v12M${x - 14} ${ust}V${taban}M${x - 20} ${ust}h12M${x - 20} ${taban}h12"/>
+        <path class="zemin" d="M${x - 24} ${taban}H${genislik}"/>
+        <g class="insan" transform="translate(${ix} ${taban - insan}) scale(${insan / 170})">
+          <circle cx="0" cy="13" r="11.5"/>
+          <path d="M-7 26C-18 28 -22 34 -23 44L-26 84C-26 89 -20 89 -19 84L-15 52L-14 78L-12 90L-13 166C-13 171 -4 171 -4 166L-1.5 100H1.5L4 166C4 171 13 171 13 166L12 90L14 78L15 52L19 84C20 89 26 89 26 84L23 44C22 34 18 28 7 26Z"/>
+        </g>
+        <text x="${x + en / 2}" y="${taban + 34}" text-anchor="middle">${g} cm</text>
         <text x="${x - 22}" y="${ust + boy / 2 + 5}" text-anchor="end">${y} cm</text>
+        <text x="${ix}" y="${taban + 34}" text-anchor="middle">${insanBoyu} cm</text>
       </svg>
-      <figcaption>${urun.eksen[0]} × ${urun.eksen[1].toLocaleLowerCase('tr')}${d ? ` · ${urun.eksen[2]}: ${d} cm` : ''}</figcaption>`;
+      <label class="boy-girisi">Sizin boyunuz (cm)<input type="number" min="100" max="220" value="${insanBoyu}"></label>
+      <p class="boy-neden">Figür, ölçünün boyunuza göre nasıl duracağını gösterir.${urun.kategori === 'kabin' ? (y >= insanBoyu ? ` Kabin boyunuzdan ${y - insanBoyu} cm yüksek.` : ` Kabin boyunuzdan ${insanBoyu - y} cm alçak.`) : ''}</p> × ${urun.eksen[1].toLocaleLowerCase('tr')}${d ? ` · ${urun.eksen[2]}: ${d} cm` : ''}</figcaption>`;
   }
+
+  al('olcu-cizimi').addEventListener('change', (olay) => {
+    insanBoyu = Math.max(100, Math.min(220, Number(olay.target.value) || 170));
+    try { localStorage.setItem('fume-boy', insanBoyu); } catch { /* yoksay */ }
+    if (secim.olcu) ciz(secim.olcu);
+  });
 
   function olculeriKur() {
     const kutu = al('olculer');
-    const dugmeler = urun.olculer.map((o) => ({ ad: olcuMetni(o), olcu: o }));
-    if (urun.ozel) dugmeler.push({ ad: 'Özel ölçü', olcu: null });
-    kutu.innerHTML = dugmeler.map((d, i) => `<button type="button" class="filtre-olcu" data-sira="${i}" aria-pressed="${i === 0}">${d.ad}</button>`).join('');
-
-    if (urun.ozel) {
-      al('ozel-olcu').innerHTML = urun.ozel.map(([az, cok], i) => `
-        <label>${urun.eksen[i]} (cm)<input type="number" inputmode="numeric" min="${az}" max="${cok}" step="1" value="${urun.olculer[0][i]}"><small>${az} – ${cok}</small></label>`).join('');
-      al('ozel-olcu').addEventListener('input', ozelOku);
-    }
-
+    kutu.hidden = true; // ölçüyü müşteri girer
+    al('ozel-olcu').hidden = false;
+    al('ozel-olcu').innerHTML = urun.ozel.map(([az, cok], i) => olcuKutusu(urun.eksen[i], az, cok, urun.olculer[0][i], `data-i="${i}"`)).join('');
+    al('ozel-olcu').addEventListener('input', ozelOku);
+    // hazır ölçü seçilince kutular dolar
     kutu.addEventListener('click', (olay) => {
       const dugme = olay.target.closest('button');
       if (!dugme) return;
-      kutu.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === dugme)));
-      const d = dugmeler[Number(dugme.dataset.sira)];
-      secim.ozel = !d.olcu;
-      al('ozel-olcu').hidden = !secim.ozel;
-      if (secim.ozel) ozelOku();
-      else {
-        secim.olcu = d.olcu;
-        al('olcu-hatasi').hidden = true;
-        yaz();
-      }
+      const o = urun.olculer[Number(dugme.dataset.sira)];
+      al('ozel-olcu').querySelectorAll('input').forEach((g, i) => { g.value = o[i]; });
+      ozelOku();
     });
   }
 
@@ -186,6 +193,9 @@
     al('olcu-hatasi').hidden = !hatali.length;
     al('olcu-hatasi').textContent = hatali.join(' ');
     secim.olcu = hatali.length ? null : girisler.map((g) => Number(g.value));
+    const hazir = urun.olculer.findIndex((o) => girisler.every((g, i) => Number(g.value) === o[i]));
+    secim.ozel = hazir < 0;
+    al('olculer').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', String(i === hazir)));
     yaz();
   }
 
@@ -250,7 +260,6 @@
   yaz();
   // ölçü bulucudan gelindiyse o ölçüyü doldur
   if (urun.ozel && adres.get('en') && adres.get('boy')) {
-    al('olculer').querySelector('button:last-child').click();
     const g = al('ozel-olcu').querySelectorAll('input');
     g[0].value = adres.get('en'); g[1].value = adres.get('boy'); ozelOku();
   }
