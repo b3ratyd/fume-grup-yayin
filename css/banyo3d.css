@@ -1,0 +1,34 @@
+/* 3D banyo sayfası */
+.uc-boyut { display: grid; grid-template-columns: minmax(0, 1fr) 390px; height: calc(100vh - 89px); min-height: 560px; }
+.sahne { position: relative; overflow: hidden; background: #14222c; }
+.sahne canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.sahne canvas:active { cursor: grabbing; }
+.giris { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; color: #fff; background: rgba(8, 20, 28, 0.55); }
+.giris h1 { font-size: 46px; }
+.giris .ust-yazi { color: var(--camgobegi-acik); }
+.bakislar { position: absolute; left: 14px; right: 14px; top: 14px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.bakislar button { pointer-events: auto; min-height: 44px; padding: 0 16px; border: 0; background: rgba(255, 255, 255, 0.92); color: var(--lacivert); font-size: 15px; font-weight: 600; cursor: pointer; }
+.bakislar button[aria-pressed="true"] { background: var(--lacivert); color: #fff; }
+.bakislar #gece { margin-left: auto; }
+.ipucu { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 6px 14px; background: rgba(8, 20, 28, 0.7); color: #fff; font-size: 13px; text-align: center; pointer-events: none; }
+.panel { overflow-y: auto; padding: 18px 20px 28px; border-left: 1px solid var(--cizgi); display: flex; flex-direction: column; gap: 18px; }
+.sekmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+.sekmeler button { min-height: 44px; padding: 0 14px; border: 2px solid var(--cizgi); background: #fff; color: var(--metin); font-size: 14px; font-weight: 600; cursor: pointer; }
+.sekmeler button[aria-pressed="true"] { border-color: var(--lacivert); background: var(--lacivert); color: #fff; }
+#secenekler { display: flex; flex-direction: column; gap: 14px; }
+#secenekler h2 { font-size: 24px; font-weight: 800; color: var(--lacivert); }
+.secim-sirasi { display: flex; flex-wrap: wrap; gap: 8px; }
+.gosterme { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.gosterme input { width: 22px; height: 22px; }
+.panel .ozet ul { margin: 0; padding-left: 18px; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .uc-boyut { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .sahne { position: sticky; top: 73px; z-index: 5; height: 56vh; min-height: 340px; }
+  .panel { border-left: 0; overflow: visible; }
+  .giris h1 { font-size: 32px; }
+  .bakislar { flex-wrap: nowrap; overflow-x: auto; gap: 6px; left: 0; right: 0; top: 0; padding: 8px; pointer-events: auto; scrollbar-width: none; }
+  .bakislar button { flex: none; }
+  .bakislar button { padding: 0 10px; font-size: 13px; }
+  .ipucu { display: none; }
+}
