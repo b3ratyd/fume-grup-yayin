@@ -25,10 +25,10 @@ function urunKarti(u) {
 
 // ÖRNEK iletişim bilgileri. Yayına almadan önce gerçekleriyle değiştirin.
 const ILETISIM = {
-  telefon: '0 (000) 000 00 00',
-  eposta: 'info@example.com',
-  adres: 'Örnek Mahallesi, Deneme Caddesi No: 1, Antalya',
-  saatler: 'Pazartesi – Cumartesi, 09.00 – 18.00'
+  telefon: '0 (242) 000 00 00',
+  eposta: 'info@fumegrup.example',
+  adres: 'Fener Mahallesi, Örnek Caddesi No: 12, Muratpaşa / Antalya',
+  saatler: 'Pazartesi – Cumartesi, 09.00 – 19.00'
 };
 
 (() => {
@@ -58,12 +58,13 @@ const ILETISIM = {
     <div class="ust-satir">
       ${logo}
       <button type="button" class="hamburger" aria-expanded="false" aria-controls="ana-menu"><span></span><span></span><span></span><em>Menü</em></button>
+      <button type="button" class="liste-dugmesi" data-liste-ac>Teklif listem <b id="liste-sayisi">0</b></button>
       <nav id="ana-menu" class="ana-menu" aria-label="Ana menü">
         <button type="button" class="menu-oge${urunSayfasi ? ' etkin' : ''}" id="urun-dugmesi" aria-expanded="false" aria-controls="urun-paneli">${simge(SIMGE.urun)}Ürünler<svg class="ok" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></button>
         <div id="urun-paneli" class="urun-paneli" hidden>
           ${KATEGORILER.map((k) => `<a href="${k.adres}"><img src="${k.gorsel}" alt=""><span>${k.ad}</span></a>`).join('')}
         </div>
-        <a class="menu-oge" href="index.html#ilham">${simge(SIMGE.ilham)}İlham</a>
+        <a class="menu-oge" href="banyo-3d.html">${simge(SIMGE.ilham)}3D Tasarım</a>
         <a class="menu-oge" href="index.html#referans">${simge(SIMGE.referans)}Referanslar</a>
         <a class="menu-oge" href="index.html#hakkimizda">${simge(SIMGE.hakkimizda)}Hakkımızda</a>
         <a class="menu-oge" href="#iletisim">${simge(SIMGE.iletisim)}İletişim</a>
@@ -79,6 +80,7 @@ const ILETISIM = {
         <p class="ust-yazi">Bize ulaşın</p>
         <h2>Ölçünüzü <b>birlikte</b> alalım</h2>
         <p class="ornek-notu">Aşağıdaki iletişim bilgileri örnektir.</p>
+        <button type="button" class="dugme beyaz" data-liste-ac>Teklif isteyin</button>
       </div>
       <dl class="iletisim-liste">
         <div><dt>Telefon</dt><dd>${ILETISIM.telefon}</dd></div>
@@ -91,7 +93,7 @@ const ILETISIM = {
       <div>${logo}<p>Duşakabin · Mutfak · Salon</p></div>
       <nav aria-label="Kategoriler"><h3>Kategoriler</h3>${KATEGORILER.map((k) => `<a href="${k.adres}">${k.ad}</a>`).join('')}</nav>
       <nav aria-label="Kurumsal"><h3>Kurumsal</h3><a href="index.html#hakkimizda">Hakkımızda</a><a href="index.html#referans">Referanslar</a><a href="index.html#ilham">İlham</a><a href="katalog.html">Katalog</a></nav>
-      <nav aria-label="Yardım"><h3>Yardım</h3><a href="index.html#surec">Nasıl çalışıyoruz?</a><a href="dus-kabinleri.html#cam">Cam seçimi</a><a href="#iletisim">İletişim</a></nav>
+      <nav aria-label="Yardım"><h3>Yardım</h3><a href="index.html#surec">Nasıl çalışıyoruz?</a><a href="banyo-3d.html">3D tasarım</a><a href="#iletisim">İletişim</a></nav>
     </div>
     <div class="telif">© 2026 Füme Grup · Görseller temsilidir.</div>`;
   }
@@ -103,4 +105,82 @@ const ILETISIM = {
       .map((k) => `<a class="karo" href="${k.adres}"><img src="${k.gorsel}" alt="" loading="lazy"><span>${k.ad}</span></a>`)
       .join('');
   }
+})();
+
+// ---------- Teklif listesi: seçimler bu cihazda saklanır, sunucuya gitmez
+(() => {
+  let liste = [];
+  try { liste = JSON.parse(localStorage.getItem('fume-teklif')) || []; } catch { /* saklama kapalıysa liste yalnızca bu sayfada kalır */ }
+  const kutu = document.createElement('dialog');
+  kutu.className = 'teklif';
+  kutu.innerHTML = `<div class="teklif-baslik"><h2>Teklif <b>isteyin</b></h2><button type="button" data-kapat aria-label="Kapat">×</button></div>
+    <ol class="adimlar-serit"><li>Ürün seçin</li><li>Bilgilerinizi yazın</li><li>Talebi gönderin</li></ol>
+    <h3>Seçtikleriniz</h3>
+    <ol class="secilen"></ol><p class="teklif-bos">Henüz ürün eklemediniz. İsterseniz ürünsüz de talep oluşturabilirsiniz.</p>
+    <button type="button" class="metin-dugmesi" data-temizle>Listeyi temizle</button>
+    <form class="teklif-form">
+      <label>Ad soyad*<input name="ad" autocomplete="name" required></label>
+      <label>Telefon*<input name="tel" type="tel" autocomplete="tel" required pattern="[0-9 ()+\\-]{10,}" title="En az 10 rakam"></label>
+      <label>E-posta<input name="eposta" type="email" autocomplete="email"></label>
+      <label>İl / ilçe*<input name="il" autocomplete="address-level2" required></label>
+      <label class="genis">Notunuz (ölçü, montaj, uygun zaman)<textarea name="not" rows="3"></textarea></label>
+      <label class="genis onay"><input type="checkbox" required> Bilgilerimin teklif hazırlamak için kullanılmasını onaylıyorum.</label>
+      <button type="submit" class="dugme genis">Talebi oluştur</button>
+    </form>
+    <div class="teklif-sonuc" hidden>
+      <p><b>Talebiniz hazır.</b> Henüz gönderilmedi; aşağıdaki düğmelerden biriyle bize iletin.</p>
+      <textarea rows="8" readonly></textarea>
+      <div class="dugme-sirasi"><a class="dugme" data-eposta>E-posta ile gönder</a><button type="button" class="dugme cizgili" data-kopyala>Metni kopyala</button></div>
+    </div>
+    <p class="kucuk">İletişim bilgileri ve onay metni şu an örnektir.</p>`;
+  document.body.append(kutu);
+  function ciz() {
+    const ol = kutu.querySelector('.secilen');
+    ol.innerHTML = '';
+    liste.forEach((metin, i) => {
+      const li = document.createElement('li'), s = document.createElement('span'), d = document.createElement('button');
+      s.textContent = metin;
+      d.type = 'button'; d.dataset.sil = i; d.textContent = 'Kaldır';
+      li.append(s, d); ol.append(li);
+    });
+    kutu.querySelector('.teklif-bos').hidden = liste.length > 0;
+    kutu.querySelector('[data-temizle]').hidden = !liste.length;
+    const sayi = document.getElementById('liste-sayisi');
+    if (sayi) sayi.textContent = liste.length;
+    try { localStorage.setItem('fume-teklif', JSON.stringify(liste)); } catch { /* yoksay */ }
+  }
+  document.addEventListener('click', (o) => {
+    const ekle = o.target.closest('[data-ekle]');
+    if (ekle) {
+      document.querySelectorAll(ekle.dataset.ekle).forEach((e) => { const m = e.textContent.trim(); if (m && !liste.includes(m)) liste.push(m); });
+      ciz();
+    }
+    const baglanti = o.target.closest('a.dugme[href="#iletisim"]');
+    if (baglanti) o.preventDefault();
+    if (ekle || baglanti || o.target.closest('[data-liste-ac]')) { if (!kutu.open) kutu.showModal(); }
+  });
+  kutu.addEventListener('click', async (o) => {
+    if (o.target === kutu || o.target.closest('[data-kapat]')) kutu.close();
+    else if (o.target.dataset.sil !== undefined) { liste.splice(Number(o.target.dataset.sil), 1); ciz(); }
+    else if (o.target.closest('[data-temizle]')) { liste = []; ciz(); }
+    else if (o.target.closest('[data-kopyala]')) {
+      const d = o.target.closest('[data-kopyala]'), alan = kutu.querySelector('.teklif-sonuc textarea');
+      try { await navigator.clipboard.writeText(alan.value); d.textContent = 'Kopyalandı'; }
+      catch { alan.select(); d.textContent = 'Metni seçtim, kopyalayın'; }
+      setTimeout(() => { d.textContent = 'Metni kopyala'; }, 2500);
+    }
+  });
+  // sunucu yok: talep metni hazırlanır, müşteri e-posta ya da kopyalama ile iletir
+  kutu.querySelector('form').addEventListener('submit', (o) => {
+    o.preventDefault();
+    const f = o.target.elements;
+    const metin = ['Füme Grup teklif talebi', `Ad soyad: ${f.ad.value}`, `Telefon: ${f.tel.value}`, f.eposta.value && `E-posta: ${f.eposta.value}`, `İl / ilçe: ${f.il.value}`, f.not.value && `Not: ${f.not.value}`,
+      liste.length ? 'Ürünler:\n' + liste.map((m, i) => `${i + 1}. ${m}`).join('\n') : 'Ürün: henüz seçilmedi'].filter(Boolean).join('\n');
+    const sonuc = kutu.querySelector('.teklif-sonuc');
+    sonuc.hidden = false;
+    sonuc.querySelector('textarea').value = metin;
+    sonuc.querySelector('[data-eposta]').href = `mailto:${ILETISIM.eposta}?subject=${encodeURIComponent('Teklif talebi')}&body=${encodeURIComponent(metin)}`;
+    sonuc.scrollIntoView({ behavior: 'smooth' });
+  });
+  ciz();
 })();

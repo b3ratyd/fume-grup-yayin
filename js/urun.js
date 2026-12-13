@@ -21,6 +21,7 @@
   const kategori = KATEGORILER.find((k) => k.kod === urun.kategori);
   document.title = `${urun.ad} · Füme Grup`;
   al('urun-detay').hidden = false;
+  if (urun.kategori === 'kabin') { al('uc-boyut-bag').hidden = false; al('uc-boyut-bag').href = `banyo-3d.html?model=${urun.id}`; }
   al('yol-kategori').textContent = kategori.baslik;
   al('yol-kategori').href = kategori.sayfa;
   al('yol-urun').textContent = urun.ad;
@@ -247,6 +248,12 @@
   secenekleriKur();
   olculeriKur();
   yaz();
+  // ölçü bulucudan gelindiyse o ölçüyü doldur
+  if (urun.ozel && adres.get('en') && adres.get('boy')) {
+    al('olculer').querySelector('button:last-child').click();
+    const g = al('ozel-olcu').querySelectorAll('input');
+    g[0].value = adres.get('en'); g[1].value = adres.get('boy'); ozelOku();
+  }
   gorseliGuncelle();
   kucukleriBoya();
 

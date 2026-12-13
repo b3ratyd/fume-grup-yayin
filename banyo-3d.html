@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Füme Grup 3D banyo</title>
+<title>Füme Grup 3D tasarım</title>
 <link rel="icon" href="images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,600;0,800;1,300&display=swap">
 <link rel="stylesheet" href="css/site.css">
@@ -17,13 +17,13 @@
   <div class="sahne" id="sahne">
     <canvas id="tuval" tabindex="0" aria-label="3D banyo. Sürükleyerek ya da ok tuşlarıyla etrafa bakın."></canvas>
     <div class="giris" id="giris">
-      <p class="ust-yazi">3D banyo</p>
+      <p class="ust-yazi">3D tasarım</p>
       <h1>Banyonuzu <b>içinden görün</b></h1>
       <p>Odaya girin, etrafınıza bakın; duş kabinini ve aksesuarları seçin.</p>
       <button type="button" class="dugme beyaz" id="gir">Banyoya gir</button>
     </div>
     <div class="bakislar" id="bakislar" hidden>
-      <button type="button" data-bak="genel">Genel</button><button type="button" data-bak="dus">Duş</button><button type="button" data-bak="lavabo">Lavabo</button><button type="button" data-bak="havluluk">Havluluk</button>
+      <button type="button" data-bak="genel">Genel</button><button type="button" data-bak="dus">Duş</button><button type="button" data-bak="lavabo">Lavabo</button><button type="button" data-bak="havluluk">Havluluk</button><button type="button" id="oturak-ekle">+ Oturak ekle</button>
       <button type="button" id="gece">Gece</button>
       <button type="button" id="su">Suyu aç</button>
       <button type="button" id="kapi">Duş kapısını aç</button>
@@ -37,7 +37,7 @@
     <div class="ozet">
       <p class="ust-yazi">Seçiminiz</p>
       <ul id="ozet-listesi"></ul>
-      <div class="dugme-sirasi"><a class="dugme" href="#iletisim">Teklif isteyin</a><button type="button" class="dugme cizgili" id="kopyala">Kopyala</button></div>
+      <div class="dugme-sirasi"><button type="button" class="dugme" data-ekle="#ozet-listesi li">Listeme ekle</button><button type="button" class="dugme cizgili" id="kopyala">Kopyala</button></div>
       <p class="kucuk">3D görünüm temsilidir; ölçü, renk ve desenler örnektir.</p>
     </div>
   </aside>

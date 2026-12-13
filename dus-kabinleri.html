@@ -13,53 +13,33 @@
 <header id="ust"></header>
 
 <main>
-<section class="sayfa-basi">
-  <div class="yazi">
-    <p class="ust-yazi">Duşakabin sistemleri</p>
-    <h1>Banyonuza <b>tam ölçü</b></h1>
-    <p>Açılış tipini seçin, size uygun modelleri görün.</p>
-    <a class="dugme beyaz" href="banyo-3d.html">Banyoyu 3D görün</a>
-    <a class="dugme beyaz" href="#cam">Camınızı seçin</a>
-  </div>
-  <div class="gorsel"><img src="images/genis-kabin.jpg" alt="Mermer duvarlı banyoda siyah profilli sürgülü duş kabini"></div>
-</section>
-
-<section class="bolum">
+<section class="bolum liste-basi">
+  <p class="ust-yazi">Duşakabin sistemleri</p>
+  <h1>Duş <b>kabinleri</b></h1>
+  <p class="aciklama">Modele tıklayın; renk, cam ve ölçünüzü seçip teklif listenize ekleyin. </p>
+  <div class="dugme-sirasi"><a class="dugme" href="banyo-3d.html">3D tasarımda gör</a><a class="dugme cizgili" href="#bulucu">Ölçüme göre bul</a></div>
   <div class="dugme-sirasi">
     <button type="button" class="filtre" data-filtre="all" aria-pressed="true">Tümü</button>
     <button type="button" class="filtre" data-filtre="surgulu" aria-pressed="false">Sürgülü</button>
     <button type="button" class="filtre" data-filtre="kose" aria-pressed="false">Köşe</button>
-    <button type="button" class="filtre" data-filtre="walkin" aria-pressed="false">Walk-in</button>
     <button type="button" class="filtre" data-filtre="mentese" aria-pressed="false">Menteşeli</button>
+    <button type="button" class="filtre" data-filtre="katlanir" aria-pressed="false">Katlanır</button>
   </div>
   <div class="urunler" data-liste="kabin"></div>
 </section>
 
-<section id="cam" class="bolum gri">
-  <div class="ikili">
-    <div class="yazi">
-      <h2>Camınızı <b>seçin</b></h2>
-      <p class="aciklama">Düğmelere dokunun, görünümü anında karşılaştırın.</p>
-      <div class="dugme-sirasi">
-        <button type="button" class="cam" data-cam="fume" data-ad="Füme cam" data-metin="Gri tonlu cam: şık ve daha mahrem." aria-pressed="true"><i style="background:#4a5862"></i>Füme</button>
-        <button type="button" class="cam" data-cam="seffaf" data-ad="Şeffaf cam" data-metin="Banyoyu geniş ve aydınlık gösterir." aria-pressed="false"><i style="background:#e4f4f9"></i>Şeffaf</button>
-        <button type="button" class="cam" data-cam="buzlu" data-ad="Buzlu cam" data-metin="Işığı geçirir, görüntüyü yumuşatır." aria-pressed="false"><i style="background:#f4f6f7"></i>Buzlu</button>
-        <button type="button" class="cam" data-cam="bronz" data-ad="Bronz cam" data-metin="Sıcak tonlu banyolara uyar." aria-pressed="false"><i style="background:#8a6844"></i>Bronz</button>
-        <button type="button" class="cam" data-cam="serit" data-ad="Şerit desenli cam" data-metin="Orta bölümde mahremiyet, üstte ve altta ışık." aria-pressed="false"><i style="background:repeating-linear-gradient(#e4f4f9 0 3px,#9fb4bd 3px 6px)"></i>Şerit desenli</button>
-      </div>
-      <div aria-live="polite">
-        <p class="cam-adi" id="cam-adi">Füme cam</p>
-        <p class="aciklama" id="cam-metni">Gri tonlu cam: şık ve daha mahrem.</p>
-      </div>
-    </div>
-    <div class="genis cam-gorselleri">
-      <img data-cam-gorsel="fume" src="images/urun/kare-siyah-fume.jpg" alt="Füme camlı duş kabini">
-      <img data-cam-gorsel="seffaf" hidden src="images/urun/kare-siyah-seffaf.jpg" alt="Şeffaf camlı duş kabini">
-      <img data-cam-gorsel="buzlu" hidden src="images/urun/kare-siyah-buzlu.jpg" alt="Buzlu camlı duş kabini">
-      <img data-cam-gorsel="bronz" hidden src="images/urun/kare-siyah-bronz.jpg" alt="Bronz camlı duş kabini">
-      <img data-cam-gorsel="serit" hidden src="images/urun/kare-siyah-serit.jpg" alt="Şerit desenli camlı duş kabini">
-    </div>
+<section id="bulucu" class="bolum gri bulucu">
+  <div class="orta">
+    <p class="ust-yazi">Ölçünüzü girin</p>
+    <h2>Size uyan <b>kabinleri</b> görün</h2>
   </div>
+  <form id="olcu-bulucu">
+    <label>Genişlik (cm)<input type="number" name="en" min="60" max="200" value="90" required></label>
+    <label>Yükseklik (cm)<input type="number" name="boy" min="120" max="230" value="195" required></label>
+    <button type="submit" class="dugme">Kabinleri göster</button>
+  </form>
+  <p class="aciklama bulucu-sonuc" id="bulucu-durum" role="status"></p>
+  <div class="urunler" id="bulucu-liste"></div>
 </section>
 
 <section class="bolum">
